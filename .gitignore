@@ -1,0 +1,24 @@
+.venv/
+.venv-workers/
+python_modules/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.egg-info/
+.DS_Store
+.wrangler/
+
+# Local development data and archived experiments.
+data/
+docs/
+scripts/
+src/data.py
+src/runtime_fixtures.py
+src/schemas.py
+src/services/
+tests/fixtures/
+screenshots/landing.png
+screenshots/sample-case.png
+screenshots/mobile-review.png
+screenshots/clarityscan-finding.png
+

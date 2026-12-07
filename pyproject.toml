@@ -1,0 +1,21 @@
+[project]
+name = "clarityscan"
+version = "0.1.0"
+description = "Continuous quality monitoring for university guidance"
+requires-python = ">=3.12"
+dependencies = ["flask>=3.1,<4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[dependency-groups]
+dev = [
+  "pytest>=8,<9",
+  "workers-py",
+  "workers-runtime-sdk"
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
