@@ -6,6 +6,7 @@ from src.scanner import (
     robots_allows,
     same_origin_links,
     stale_reference_findings,
+    validate_ai_comparison,
 )
 from src.worker import create_app
 
@@ -116,3 +117,42 @@ def test_sitemap_parser_keeps_only_metropolia_public_pages():
     assert pages[0].topic == "rpl"
     assert pages[0].last_modified == "2026-01-02"
     assert pages[1].content_kind == "event"
+
+
+def test_ai_comparison_requires_exact_evidence_from_both_pages():
+    result = {
+        "relationship": "possible_conflict",
+        "title": "Different processing times",
+        "explanation": "The passages appear to describe the same process.",
+        "confidence": 0.91,
+        "quote_a": "within four working weeks",
+        "quote_b": "kolmen viikon kuluessa",
+    }
+    validated = validate_ai_comparison(
+        result,
+        "The decision is made within four working weeks.",
+        "Päätös tehdään kolmen viikon kuluessa.",
+    )
+    assert validated is not None
+    assert validated["confidence"] == 0.91
+
+    unsupported = {**result, "quote_b": "a quotation not present on the page"}
+    assert validate_ai_comparison(unsupported, "within four working weeks", "kolmen viikon kuluessa") is None
+
+
+def test_ai_comparison_rejects_non_findings_and_invalid_confidence():
+    base = {
+        "title": "No actionable issue",
+        "explanation": "The wording differs but the instructions agree.",
+        "confidence": 0.8,
+        "quote_a": "same action",
+        "quote_b": "sama toiminto",
+    }
+    assert validate_ai_comparison(
+        {**base, "relationship": "no_issue"}, "same action", "sama toiminto"
+    ) is None
+    assert validate_ai_comparison(
+        {**base, "relationship": "possible_omission", "confidence": "NaN"},
+        "same action",
+        "sama toiminto",
+    ) is None

@@ -7,6 +7,7 @@ __pycache__/
 *.egg-info/
 .DS_Store
 .wrangler/
+.legacy/
 
 # Local development data and archived experiments.
 data/

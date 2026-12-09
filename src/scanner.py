@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 from dataclasses import dataclass
 from html.parser import HTMLParser
@@ -8,7 +9,7 @@ from urllib.parse import unquote, urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 from xml.etree import ElementTree
 
-SCANNER_USER_AGENT = "ClarityScan/0.1 (+https://clarityscan.restless-heart-8c04.workers.dev/method)"
+SCANNER_USER_AGENT = "ClarityScan/0.1 (+https://clarityscan.sajjadrahat.com/method)"
 
 SOURCE_SEEDS = [
     {
@@ -247,3 +248,37 @@ def stale_reference_findings(text: str, current_year: int) -> list[dict]:
 def same_origin_links(url: str, links: list[str], limit: int = 12) -> list[str]:
     origin = urlparse(url).netloc
     return [link for link in links if urlparse(link).netloc == origin][:limit]
+
+
+def validate_ai_comparison(result: dict, text_a: str, text_b: str) -> dict | None:
+    """Accept only bounded comparison results backed by exact source quotations."""
+    if not isinstance(result, dict):
+        return None
+    relationship = result.get("relationship")
+    if relationship not in {"possible_conflict", "possible_omission"}:
+        return None
+
+    quote_a = str(result.get("quote_a", "")).strip()
+    quote_b = str(result.get("quote_b", "")).strip()
+    title = str(result.get("title", "")).strip()
+    explanation = str(result.get("explanation", "")).strip()
+    if not quote_a or not quote_b or not title or not explanation:
+        return None
+    if quote_a not in text_a or quote_b not in text_b:
+        return None
+
+    try:
+        confidence = float(result.get("confidence"))
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(confidence):
+        return None
+
+    return {
+        "relationship": relationship,
+        "title": title[:240],
+        "explanation": explanation[:1200],
+        "confidence": min(max(confidence, 0), 1),
+        "quote_a": quote_a,
+        "quote_b": quote_b,
+    }

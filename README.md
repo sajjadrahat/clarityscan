@@ -4,7 +4,7 @@
 
 ClarityScan monitors registered public guidance pages and surfaces possible broken links, stale references, contact inconsistencies, language gaps and conflicting instructions. Every finding is presented with inspectable evidence and requires human verification.
 
-The working prototype is live at [clarityscan.restless-heart-8c04.workers.dev](https://clarityscan.restless-heart-8c04.workers.dev). It synchronizes the public Metropolia Student Guidance sitemap and currently monitors 609 pages. It does not contain seeded or demonstration findings.
+The working prototype is live at [clarityscan.sajjadrahat.com](https://clarityscan.sajjadrahat.com). It synchronizes the public Metropolia Student Guidance sitemap and currently monitors more than 600 pages. It does not contain seeded or demonstration findings.
 
 ![ClarityScan home](screenshots/clarityscan-home.png)
 
@@ -68,6 +68,8 @@ Open <http://127.0.0.1:8080>.
 pytest -q
 node --check public/assets/app.js
 ```
+
+The same checks run automatically in GitHub Actions. The release-quality benchmark and expansion gates are documented in [the evaluation plan](EVALUATION.md); planned work is tracked in [the roadmap](ROADMAP.md).
 
 ## Deploy to Cloudflare
 
